@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinancyX By Moises CM</title>
+  <meta name="description" content="Aplicación de finanzas personales 100% local y privada." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💠</text></svg>" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="js/tailwind.config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased">
+  <div class="flex min-h-screen">
+    <!-- ============ SIDEBAR ============ -->
+    <aside id="sidebar" class="fixed z-40 inset-y-0 left-0 w-64 bg-slate-900/80 backdrop-blur border-r border-slate-800 flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-300">
+      <div class="px-6 py-6 border-b border-slate-800">
+        <h1 class="text-xl font-bold text-white flex items-center gap-2">
+          <span class="text-green-400">💠</span> FinancyX
+        </h1>
+        <p class="text-xs text-slate-500 mt-1">By Moises CM</p>
+      </div>
+      <nav class="flex-1 px-3 py-4 space-y-1" id="nav">
+        <button data-view="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+          <span>📊</span> Dashboard
+        </button>
+        <button data-view="transacciones" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+          <span>💸</span> Transacciones
+        </button>
+        <button data-view="presupuestos" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+          <span>🚦</span> Presupuestos
+        </button>
+        <button data-view="boveda" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition">
+          <span>🏦</span> Bóveda de Ahorros
+        </button>
+      </nav>
+      <div class="px-4 py-4 border-t border-slate-800 space-y-2">
+        <button id="exportBtn" class="w-full text-xs text-slate-400 hover:text-white flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800 transition">⬇️ Exportar datos (JSON)</button>
+        <label class="w-full text-xs text-slate-400 hover:text-white flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800 transition cursor-pointer">
+          ⬆️ Importar datos
+          <input id="importInput" type="file" accept="application/json" class="hidden" />
+        </label>
+        <button id="resetBtn" class="w-full text-xs text-red-400/80 hover:text-red-300 flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-red-500/10 transition">🗑️ Reiniciar datos</button>
+        <p class="text-[10px] text-slate-600 px-3 pt-1">🔒 100% Local · Sin nube</p>
+      </div>
+    </aside>
+    <div id="overlay" class="fixed inset-0 bg-black/50 z-30 hidden md:hidden"></div>
+
+    <!-- ============ MAIN ============ -->
+    <main class="flex-1 md:ml-64 min-h-screen">
+      <header class="sticky top-0 z-20 bg-slate-950/80 backdrop-blur border-b border-slate-800 px-5 py-4 flex items-center justify-between">
+        <button id="menuBtn" class="md:hidden text-slate-300 text-xl">☰</button>
+        <h2 id="viewTitle" class="text-lg font-semibold text-white">Dashboard General</h2>
+        <span class="text-xs text-slate-500 hidden sm:block" id="todayDate"></span>
+      </header>
+      <div id="viewContainer" class="p-4 sm:p-6 max-w-7xl mx-auto"></div>
+    </main>
+  </div>
+
+  <!-- ============ FAB ============ -->
+  <div class="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3">
+    <div id="fabMenu" class="hidden flex-col items-end gap-3">
+      <button data-action="INGRESO" class="fab-item flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white text-sm px-4 py-3 rounded-full shadow-lg border border-slate-700" style="animation-delay:.05s">🟢 Registrar Ingreso</button>
+      <button data-action="GASTO" class="fab-item flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white text-sm px-4 py-3 rounded-full shadow-lg border border-slate-700" style="animation-delay:.1s">🔴 Registrar Gasto</button>
+      <button data-action="TRASPASO_AHORRO" class="fab-item flex items-center gap-2 bg-slate-800 hover:bg-slate-700 text-white text-sm px-4 py-3 rounded-full shadow-lg border border-slate-700" style="animation-delay:.15s">🔵 Apartar para Ahorro</button>
+    </div>
+    <button id="fabBtn" class="w-16 h-16 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 text-white text-3xl font-bold shadow-xl shadow-green-900/40 hover:scale-105 active:scale-95 transition flex items-center justify-center">X</button>
+  </div>
+
+  <!-- ============ MODAL ============ -->
+  <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md shadow-2xl fade-in">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800">
+        <h3 id="modalTitle" class="text-lg font-semibold text-white">Registrar</h3>
+        <button id="modalClose" class="text-slate-400 hover:text-white text-xl">✕</button>
+      </div>
+      <form id="txForm" class="px-6 py-5 space-y-4"></form>
+    </div>
+  </div>
+
+  <!-- ============ TOAST ============ -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-xl text-sm font-medium shadow-lg"></div>
+
+  <!-- ============ SCRIPTS (orden importa) ============ -->
+  <script src="js/db.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/calculations.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/modal.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
